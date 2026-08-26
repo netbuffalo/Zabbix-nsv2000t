@@ -1,0 +1,63 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: b728492ec4ea4411889927440f3ce0ef
+      name: OSSBN
+  templates:
+    - uuid: 1751c78470794e86b70df17022575d24
+      template: 'NSV-2000T MAIL RECEIVER TEMPLATE'
+      name: メール受信監視テンプレート（NSV-2000T）
+      groups:
+        - name: OSSBN
+      items:
+        - uuid: 624448a81fc54373a3b34a72edff4e17
+          name: 機器ステータス通知
+          type: TRAP
+          key: MAIL
+          delay: '0'
+          value_type: TEXT
+          trends: '0'
+          triggers:
+            - uuid: 7169af722d0a48cd93c3e896cff254da
+              expression: 'jsonpath(last(/NSV-2000T MAIL RECEIVER TEMPLATE/MAIL),"$.description")="無応答" and jsonpath(last(/NSV-2000T MAIL RECEIVER TEMPLATE/MAIL),"$.status")="●発生"'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'jsonpath(last(/NSV-2000T MAIL RECEIVER TEMPLATE/MAIL),"$.description")="無応答" and jsonpath(last(/NSV-2000T MAIL RECEIVER TEMPLATE/MAIL),"$.status")="復旧"'
+              correlation_mode: TAG_VALUE
+              correlation_tag: device
+              name: NSV-2000T機器無応答
+              priority: HIGH
+              type: MULTIPLE
+              manual_close: 'YES'
+              tags:
+                - tag: description
+                  value: '{{ITEM.VALUE}.regsub(".*\"description\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
+                - tag: device
+                  value: '{{ITEM.VALUE}.regsub(".*\"device\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
+                - tag: model
+                  value: '{{ITEM.VALUE}.regsub(".*\"model\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
+                - tag: REP
+                  value: '{{ITEM.VALUE}.regsub(".*\"REP\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
+                - tag: SMT
+                  value: '{{ITEM.VALUE}.regsub(".*\"SMT\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
+                - tag: status
+                  value: '{{ITEM.VALUE}.regsub(".*\"status\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
+      discovery_rules:
+        - uuid: b24bf12386bd473481886f9058ee4df0
+          name: メール受信
+          type: EXTERNAL
+          key: 'nsv2000t[--host,{HOST.HOST}]'
+          delay: '60'
+          description: |
+            ホストに登録されているPOP3サーバーのマクロを読み取ってメールを受信します。
+            受信したメールをホストのアイテムに保存します。
+          timeout: 5s
+      macros:
+        - macro: '{$POP3_HOSTNAME}'
+          description: POP3サーバー
+        - macro: '{$POP3_PASSWORD}'
+          description: POP3認証パスワード
+        - macro: '{$POP3_PORT}'
+          value: '995'
+          description: POP3（S）ポート番号
+        - macro: '{$POP3_USERNAME}'
+          description: POP3認証ユーザー名

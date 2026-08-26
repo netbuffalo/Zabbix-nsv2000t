@@ -1,0 +1,8 @@
+【機器\d+】\s*
+(?P<occurred_at>\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2})\s*
+(?P<description>[^\n]+)\s*
+(?P<status>●?(?:発生|復旧))\s*
+(?P<device>[^\n]+)\s*
+(?P<REP>[A-Z])\s*
+(?P<model>[^\n]+)\s*
+(?P<SMT>\d+)
