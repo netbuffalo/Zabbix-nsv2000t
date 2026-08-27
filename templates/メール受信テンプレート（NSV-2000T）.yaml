@@ -6,7 +6,7 @@ zabbix_export:
   templates:
     - uuid: 1751c78470794e86b70df17022575d24
       template: 'NSV-2000T MAIL RECEIVER TEMPLATE'
-      name: メール受信監視テンプレート（NSV-2000T）
+      name: メール受信テンプレート（NSV-2000T）
       groups:
         - name: OSSBN
       items:
@@ -39,8 +39,6 @@ zabbix_export:
                   value: '{{ITEM.VALUE}.regsub(".*\"REP\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
                 - tag: SMT
                   value: '{{ITEM.VALUE}.regsub(".*\"SMT\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
-                - tag: status
-                  value: '{{ITEM.VALUE}.regsub(".*\"status\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*","\1")}'
       discovery_rules:
         - uuid: b24bf12386bd473481886f9058ee4df0
           name: メール受信
